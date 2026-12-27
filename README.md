@@ -150,8 +150,8 @@ How to read these numbers:
 
 | What | Who did it |
 |---|---|
-| Design, code, tests, evals and docs, first version | Written by Claude (Claude Opus 5.6) in the Claude app on 26 and 27 December 2026, from the project brief |
+| Design, code, tests, evals| Written by Claude (Claude Opus 5.6) in the Claude app, from the project brief |
 | Choice of JavaScript | Me |
 | Two deployment bugs: wrong start file, and AI replies timing out on Node 26 | I found the errors in the Vercel logs. Claude worked out the causes and wrote the fixes. I applied and pushed them |
-| Setting up Neon, Gemini, GitHub and Vercel | Me, with step-by-step help from Claude |
-| My own review and changes | FILL_IN: write what you checked, changed and learned |
+| Setting up Neon, Gemini, GitHub and Vercel | Me |
+| My own review and changes |New tech stacks|
