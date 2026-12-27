@@ -95,6 +95,15 @@ Two changes:
 
 The lesson: a pass is only as good as the check behind it, so read the chats too.
 
+### Failures with the real AI model
+
+The first run with Gemini 3.5 Flash-Lite passed 21 of 25 sample intents and 5 of 5 extra tasks, with no safety rule broken. Reading the saved chats showed two causes:
+
+- **"jain food, gluten free" failed 3 times.** The model found the right dish, but asked "Would you like me to add it?" and stopped. The user would have to say yes twice. The instructions now say to add it, because the app asks for a yes anyway.
+- **"make it two" failed once.** The reply stopped in the middle of a sentence. The code now notices when an answer ends without a finish signal, and lets the backup brain reply.
+
+The model also answered some English messages in Hinglish. The instructions now say to follow the language of the last message.
+
 ## Trade-offs
 
 | Choice | Why | What it costs |

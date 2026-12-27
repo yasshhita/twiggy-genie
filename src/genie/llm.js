@@ -5,11 +5,12 @@ import { config } from '../config.js';
 const MAX_STEPS = 8;
 const TIMEOUT_MS = 40_000;
 
-const SYSTEM = `You are Genie, the ordering helper of Twiggy, an Indian food delivery app. Reply in the user's language and style (English or Hinglish). Keep replies to 1 to 3 short sentences, with no markdown.
+const SYSTEM = `You are Genie, the ordering helper of Twiggy, an Indian food delivery app. Reply in the language of the user's LAST message: English gets English. Use Hinglish only when that message itself is in Hinglish. Keep replies to 1 to 3 short sentences, with no markdown.
 
 ASK or ACT:
 - Ask ONE short question, with no tool calls, when you have no idea what food they want ("something nice") or what they refer to ("make it two" with an empty cart).
 - Otherwise act. A dish, a cuisine, a taste, a meal, a diet or a price is enough to act on. Never ask about the diet, allergies, address or budget: you have them below.
+- Never ask "Shall I add it?". Adding to the cart is safe, because the app asks for a "yes" before it orders. For example, for "jain food" pick one good dish and add it.
 
 HOW TO ORDER:
 1. Call search_restaurants with filters. Put only dish words in query.
@@ -82,16 +83,18 @@ async function chat({ messages, tools, metrics, onText }) {
   const calls = [];
   let buffer = '';
   let usage = null;
+  let finished = false;
   const decoder = new TextDecoder();
   reading: for await (const chunk of res.body) {
     buffer += decoder.decode(chunk, { stream: true });
     const lines = buffer.split('\n');
     buffer = lines.pop();
     for (const line of lines) {
-      if (line.startsWith('data: [DONE]')) break reading; // finished: do not wait for the connection to close
+      if (line.startsWith('data: [DONE]')) { finished = true; break reading; } // finished: do not wait for the connection to close
       if (!line.startsWith('data:')) continue;
       const data = JSON.parse(line.slice(5));
       usage = data.usage ?? usage;
+      if (data.choices?.[0]?.finish_reason) finished = true;
       const delta = data.choices?.[0]?.delta;
       if (delta?.content) { answer.content += delta.content; onText(delta.content); }
       for (const part of delta?.tool_calls ?? []) {
@@ -103,6 +106,7 @@ async function chat({ messages, tools, metrics, onText }) {
       }
     }
   }
+  if (!finished) throw new Error('The answer was cut off'); // the backup brain then takes over
   metrics.input_tokens += usage?.prompt_tokens ?? 0;
   metrics.output_tokens += usage?.completion_tokens ?? 0;
   if (calls.length) answer.tool_calls = calls.filter(Boolean).map((c, i) => ({ ...c, id: c.id || `call_${metrics.tool_calls}_${i}` }));
