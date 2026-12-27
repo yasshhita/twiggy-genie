@@ -83,12 +83,13 @@ async function chat({ messages, tools, metrics, onText }) {
   let buffer = '';
   let usage = null;
   const decoder = new TextDecoder();
-  for await (const chunk of res.body) {
+  reading: for await (const chunk of res.body) {
     buffer += decoder.decode(chunk, { stream: true });
     const lines = buffer.split('\n');
     buffer = lines.pop();
     for (const line of lines) {
-      if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+      if (line.startsWith('data: [DONE]')) break reading; // finished: do not wait for the connection to close
+      if (!line.startsWith('data:')) continue;
       const data = JSON.parse(line.slice(5));
       usage = data.usage ?? usage;
       const delta = data.choices?.[0]?.delta;
