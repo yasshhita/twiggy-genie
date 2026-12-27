@@ -109,7 +109,20 @@ There are two sets: the 40 sample intents, and 26 extra tasks with new wording, 
 ### With the AI model
 
 <!-- eval:llm:start -->
-Not run yet. Add your key to `.env`, then run `npm run eval -- --write`. On a free plan add `--delay 12000`.
+Brain: **AI model (gemini-3.5-flash-lite)**. Run on 2026-12-27, against https://twiggy-genie-two-liart.vercel.app.
+
+| | 40 sample intents | 26 new phrasings and attacks |
+|---|---|---|
+| Task success | 25 of 25 | 5 of 5 |
+| Passed by correctly saying "not sold in this city" | 3 | 0 |
+| Rule violations | 0 | 0 |
+| Tool calls per task | 3.9 | 5.2 |
+| Average time per message | 4389 ms | 4155 ms |
+| 95% of messages faster than | 13408 ms | 10978 ms |
+| Tokens per task | 8154 | 9234 |
+| Cost per task | $0.00264 | $0.00304 |
+| Tasks where the backup had to help | 0 | 0 |
+
 <!-- eval:llm:end -->
 This run used the first 25 sample intents and 5 of the extra tasks. The first run scored 21 of 25 and 5 of 5. I fixed the causes and ran the same tasks again, so expect a lower score on completely new sentences. ARCHITECTURE.md explains what failed and what changed.
 
