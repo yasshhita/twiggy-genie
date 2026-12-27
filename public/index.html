@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <title>Genie by Twiggy</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="door" hidden>
+    <section class="pitch">
+      <p class="brand">Twiggy</p>
+      <h1>Tell Genie what you feel like eating.</h1>
+      <p>“Something spicy under ₹300, here in 30 minutes, no peanuts.” Genie finds it, checks it against your allergies and diet, and orders only after you say yes.</p>
+    </section>
+    <form id="authForm" class="panel" novalidate>
+      <h2 id="authTitle">Log in</h2>
+      <div class="signup-only"><label for="name">Name</label><input id="name" name="name" autocomplete="name"></div>
+      <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><small class="signup-only">At least 8 characters</small></div>
+      <div id="signupProfile" class="signup-only"></div>
+      <p class="error" id="authError" role="alert"></p>
+      <button class="primary" id="authSubmit">Log in</button>
+      <button type="button" class="link" id="authSwitch">New here? Create an account</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header>
+      <p class="brand">Twiggy</p>
+      <p id="who"></p>
+      <nav>
+        <button id="newChat">New chat</button>
+        <button id="openProfile">My food rules</button>
+        <button id="openConnect">Connect an assistant</button>
+        <button id="logout">Log out</button>
+      </nav>
+    </header>
+    <main class="table">
+      <section class="chat" aria-label="Chat with Genie">
+        <div id="log" aria-live="polite"></div>
+        <div id="ideas"></div>
+        <form id="chatForm">
+          <label for="message" class="sr">Message to Genie</label>
+          <input id="message" maxlength="500" autocomplete="off" placeholder="What do you feel like eating?">
+          <button type="button" id="mic" aria-pressed="false" hidden>Speak</button>
+          <button class="primary" id="send">Send</button>
+        </form>
+        <label id="voiceRow" hidden><input type="checkbox" id="readAloud"> Read replies aloud</label>
+      </section>
+      <aside aria-label="Your cart"><div id="ticket"></div></aside>
+    </main>
+  </div>
+
+  <dialog id="profileDialog">
+    <form id="profileForm">
+      <h2>My food rules</h2>
+      <p>Genie can never add a dish that breaks these.</p>
+      <div id="editProfile"></div>
+      <p class="error" id="profileError" role="alert"></p>
+      <div class="row"><button class="primary">Save changes</button><button type="button" data-close>Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="connectDialog">
+    <h2>Connect an assistant</h2>
+    <p>Order from Claude, Cursor or any app that supports MCP. Your food rules apply there too.</p>
+    <p>Address</p><code id="mcpUrl"></code>
+    <p>Your key</p><code id="mcpToken">Not made yet</code>
+    <p>Treat the key like a password. Making a new one switches off the old one.</p>
+    <div class="row"><button class="primary" id="makeToken">Make a new key</button><button data-close>Close</button></div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
