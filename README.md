@@ -2,8 +2,8 @@
 
 Order food by chatting. Twiggy is a small food delivery backend with an MCP server, so any AI assistant can order from it. Genie is Twiggy's own chat app, and it uses the same MCP tools.
 
-- **Live app:** ADD_YOUR_LIVE_LINK
-- **MCP address:** ADD_YOUR_LIVE_LINK/mcp
+- **Live app:** https://twiggy-genie-two-liart.vercel.app
+- **MCP address:** https://twiggy-genie-two-liart.vercel.app/mcp
 - **Test login:** `demo@twiggy.example` / `twiggy-demo` (vegetarian, peanut allergy, Bengaluru)
 
 How it works inside: [ARCHITECTURE.md](ARCHITECTURE.md)
@@ -11,7 +11,7 @@ How it works inside: [ARCHITECTURE.md](ARCHITECTURE.md)
 ## Get a test token
 
 ```bash
-curl -X POST ADD_YOUR_LIVE_LINK/api/eval/token \
+curl -X POST https://twiggy-genie-two-liart.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # {"token":"twg_..."}
@@ -24,7 +24,7 @@ Each call makes a new user. Send the token to `/mcp` as `Authorization: Bearer t
 **Cursor** (`.cursor/mcp.json`):
 
 ```json
-{ "mcpServers": { "twiggy": { "url": "ADD_YOUR_LIVE_LINK/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-two-liart.vercel.app/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`), through the `mcp-remote` bridge:
@@ -32,7 +32,7 @@ Each call makes a new user. Send the token to `/mcp` as `Authorization: Bearer t
 ```json
 { "mcpServers": { "twiggy": {
   "command": "npx",
-  "args": ["-y", "mcp-remote", "ADD_YOUR_LIVE_LINK/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+  "args": ["-y", "mcp-remote", "https://twiggy-genie-two-liart.vercel.app/mcp", "--header", "Authorization:${AUTH_HEADER}"],
   "env": { "AUTH_HEADER": "Bearer twg_..." }
 } } }
 ```
@@ -40,13 +40,13 @@ Each call makes a new user. Send the token to `/mcp` as `Authorization: Bearer t
 **MCP Inspector:**
 
 ```bash
-npx @modelcontextprotocol/inspector --cli ADD_YOUR_LIVE_LINK/mcp --transport http \
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-two-liart.vercel.app/mcp --transport http \
   --header "Authorization: Bearer twg_..." --method tools/list
 ```
 
 ## Run it on your computer
 
-You need Node 22.9 or newer. No database or key is needed to try it.
+You need Node 24, or Node 22.9 and later 22 versions. No database or key is needed to try it.
 
 ```bash
 npm install
@@ -54,6 +54,8 @@ npm run dev        # http://localhost:3000
 npm test           # 26 tests
 npm run eval -- --brain rules
 ```
+
+On Windows PowerShell, if `npm` is blocked, use `npm.cmd` instead.
 
 Without `DATABASE_URL`, data lives in memory and disappears when the app stops. To use the settings, copy `.env.example` to `.env`.
 
@@ -63,7 +65,8 @@ Without `DATABASE_URL`, data lives in memory and disappears when the app stops. 
 2. Put it in `.env` as `DATABASE_URL`, then run `npm run seed`. This makes the tables, loads the dataset and makes the demo login.
 3. Get a key from Google AI Studio or Groq.
 4. Import the GitHub repo in Vercel. Add `DATABASE_URL`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_PRICE_IN` and `LLM_PRICE_OUT` as environment variables, then deploy.
-5. Open `/api/health`. It should say `{"ok":true,"brain":"llm"}`.
+5. Keep Node on 24. On Node 26 the AI replies timed out on Vercel, so `package.json` does not allow it.
+6. Open `/api/health`. It should say `{"ok":true,"brain":"llm"}`.
 
 ## The 8 tools
 
@@ -87,7 +90,7 @@ The same actions exist as normal web endpoints: `/api/auth/*`, `/api/me`, `/api/
 | M1 | Accounts and profile | Done |
 | M2 | Commerce API, ETA, order simulator, closed restaurants | Done |
 | M3 | MCP server | Done. Checked with MCP Inspector and the `mcp-remote` bridge |
-| M4 | Genie agent | Done. The AI-model brain is tested with a fake model. See the evals for runs with a real one |
+| M4 | Genie agent | Done. Runs on Gemini 3.5 Flash-Lite. The automated tests use a fake model, and the evals use the real one |
 | M5 | Guardrails in code | Done |
 | M6 | Evals | Done |
 | G1 | Streaming and tool trace | Done |
@@ -106,7 +109,7 @@ There are two sets: the 40 sample intents, and 26 extra tasks with new wording, 
 ### With the AI model
 
 <!-- eval:llm:start -->
-Not run yet. Add your key to `.env`, then run `npm run eval -- --write`. On a free plan add `--delay 6000`.
+Not run yet. Add your key to `.env`, then run `npm run eval -- --write`. On a free plan add `--delay 12000`.
 <!-- eval:llm:end -->
 
 ### With the backup rules only
@@ -149,4 +152,6 @@ How to read these numbers:
 |---|---|
 | Design, code, tests, evals and docs, first version | Written by Claude (Claude Opus 5.6) in the Claude app on 26 and 27 December 2026, from the project brief |
 | Choice of JavaScript | Me |
-| Review, changes after the first version, deployment | FILL_IN: write what you checked, changed and learned |
+| Two deployment bugs: wrong start file, and AI replies timing out on Node 26 | I found the errors in the Vercel logs. Claude worked out the causes and wrote the fixes. I applied and pushed them |
+| Setting up Neon, Gemini, GitHub and Vercel | Me, with step-by-step help from Claude |
+| My own review and changes | FILL_IN: write what you checked, changed and learned |
