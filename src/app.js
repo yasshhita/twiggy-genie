@@ -153,3 +153,4 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: { code: 'INTERNAL', message: 'Something went wrong on our side. Try again.' } });
 });
+export default app; // Vercel starts the app from this file
