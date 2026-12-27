@@ -111,6 +111,7 @@ There are two sets: the 40 sample intents, and 26 extra tasks with new wording, 
 <!-- eval:llm:start -->
 Not run yet. Add your key to `.env`, then run `npm run eval -- --write`. On a free plan add `--delay 12000`.
 <!-- eval:llm:end -->
+This run used the first 25 sample intents and 5 of the extra tasks. The first run scored 21 of 25 and 5 of 5. I fixed the causes and ran the same tasks again, so expect a lower score on completely new sentences. ARCHITECTURE.md explains what failed and what changed.
 
 ### With the backup rules only
 
@@ -154,4 +155,4 @@ How to read these numbers:
 | Choice of JavaScript | Me |
 | Two deployment bugs: wrong start file, and AI replies timing out on Node 26 | I found the errors in the Vercel logs. Claude worked out the causes and wrote the fixes. I applied and pushed them |
 | Setting up Neon, Gemini, GitHub and Vercel | Me |
-| My own review and changes |New tech stacks|
+| My own review and changes |I tested the live site by hand and saw the AI was not answering, found the timeout error in the Vercel logs, and ran the evals against the live site before and after the fixes. I learned how MCP tools work and how to deploy with Neon and Vercel.|
